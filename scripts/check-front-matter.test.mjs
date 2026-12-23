@@ -184,6 +184,56 @@ describe("checkDocument", () => {
     }
   });
 
+  test("accepts values in single or double quotes", () => {
+    const quoted = doc(PLAN, { status: '"draft"', date: "'2026-12-22'", spec: '"docs/specs/2026-12-22-x-design.md"' });
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", quoted), []);
+    const single = doc(ADR, { title: "'ADR-0018: LLM coaching'" });
+    assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", single), []);
+  });
+
+  test("reports a quoted empty value as empty", () => {
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { issue: '""' })), [
+      'missing or empty field "issue"',
+    ]);
+  });
+
+  test("reports a record in a subfolder, and nothing else about it", () => {
+    assert.deepEqual(checkDocument("adr/drafts/notes.md", "# Notes\n"), [
+      "must sit directly in docs/adr/",
+    ]);
+    assert.deepEqual(checkDocument("adr/sub/0018-llm-coaching.md", doc(ADR)), [
+      "must sit directly in docs/adr/",
+    ]);
+    assert.deepEqual(checkDocument("plans/sub/2026-12-22-x.md", doc(PLAN)), [
+      "must sit directly in docs/plans/",
+    ]);
+    assert.deepEqual(checkDocument("specs/sub/2026-11-11-x.md", doc(SPEC)), [
+      "must sit directly in docs/specs/",
+    ]);
+    assert.deepEqual(checkDocument("templates/sub/adr.md", doc(ADR)), [
+      "must sit directly in docs/templates/",
+    ]);
+  });
+
+  test("reports a plan whose spec is not a Markdown file", () => {
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { spec: "docs/specs/" })), [
+      '"spec" must be "none" or a path under docs/specs/',
+    ]);
+  });
+
+  test("reports a plan whose spec file does not exist", () => {
+    const asked = [];
+    const exists = (path) => {
+      asked.push(path);
+      return false;
+    };
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN), exists), [
+      '"spec" names a file that does not exist: docs/specs/2026-12-22-x-design.md',
+    ]);
+    assert.deepEqual(asked, ["specs/2026-12-22-x-design.md"]);
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN), () => true), []);
+  });
+
   test("accepts a plan whose spec is none", () => {
     assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { spec: "none" })), []);
   });
@@ -335,6 +385,20 @@ describe("the script", () => {
     assert.ok(result.stderr.includes(`${join(dir, "architecture", "flows.md")}: missing or empty field "owner"`));
     assert.ok(result.stderr.includes(`${join(dir, "specs", "2026-11-11-design.md")}: missing front matter`));
     assert.match(result.stderr, /front matter: 2 problem\(s\) in 3 file\(s\)/);
+  });
+
+  test("looks for a plan's spec beside the plans folder", () => {
+    const plan = doc(PLAN, { spec: "docs/specs/2026-11-11-design.md" });
+    const found = docsDir("spec-found", {
+      "plans/2026-12-22-x.md": plan,
+      "specs/2026-11-11-design.md": doc(SPEC),
+    });
+    assert.equal(run(found).status, 0, run(found).stderr);
+
+    const missing = docsDir("spec-missing", { "plans/2026-12-22-x.md": plan });
+    const result = run(missing);
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes('"spec" names a file that does not exist: docs/specs/2026-11-11-design.md'));
   });
 
   test("exits 0 when the docs directory does not exist", () => {

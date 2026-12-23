@@ -9,7 +9,8 @@
 //               are placeholders and are not validated)
 //   - living:   everything else under docs/
 // README.md files are maps and are exempt, and so is the supporting research
-// under docs/adr/research/.
+// under docs/adr/research/. A spec, plan, ADR or template sits directly in
+// its folder, and a plan's "spec" names a file that exists.
 //
 // Zero dependencies on purpose: front matter in this repo is flat
 // `key: value` lines, so no YAML parser is needed.
@@ -17,7 +18,7 @@
 // Usage: node scripts/check-front-matter.mjs [docs-dir]
 // Tests: node --test scripts/*.test.mjs
 
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -59,9 +60,10 @@ const SCHEMAS = {
 const KIND_BY_FOLDER = { specs: "spec", plans: "plan", adr: "adr", templates: "template" };
 const NO_FRONT_MATTER = "missing front matter (file must start with a --- block)";
 
-/** Removes one pair of surrounding double quotes, if there is one. */
+/** Removes one pair of surrounding quotes, single or double, if there is one. */
 function unquote(value) {
-  return value.length >= 2 && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
+  const quoted = value.length >= 2 && (value[0] === '"' || value[0] === "'") && value.endsWith(value[0]);
+  return quoted ? value.slice(1, -1) : value;
 }
 
 function markdownFiles(dir) {
@@ -89,13 +91,15 @@ export function parseFrontMatter(text) {
 /**
  * Returns the problems with one document. `path` is relative to the docs
  * directory and uses forward slashes, for example "specs/2026-01-02-x.md".
+ * `exists` says whether a path, relative to the same directory, is a file.
  */
-export function checkDocument(path, text) {
+export function checkDocument(path, text, exists = () => true) {
   const parts = path.split("/");
   const name = parts[parts.length - 1];
   if (name === "README.md" || path.startsWith("adr/research/")) return [];
 
   const kind = Object.hasOwn(KIND_BY_FOLDER, parts[0]) ? KIND_BY_FOLDER[parts[0]] : "living";
+  if (kind !== "living" && parts.length !== 2) return [`must sit directly in docs/${parts[0]}/`];
   if (kind === "template") return checkTemplate(name, text);
 
   const schema = SCHEMAS[kind];
@@ -108,8 +112,10 @@ export function checkDocument(path, text) {
   }
   if (kind === "adr" && !adrNumber) errors.push("ADR filename must be NNNN-<topic>.md");
 
-  const fields = parseFrontMatter(text);
-  if (fields === null) return [...errors, NO_FRONT_MATTER];
+  const raw = parseFrontMatter(text);
+  if (raw === null) return [...errors, NO_FRONT_MATTER];
+  // A value may be quoted, as one holding a colon or a leading # must be.
+  const fields = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, unquote(value)]));
 
   for (const key of schema.required) {
     if (!fields[key]) errors.push(`missing or empty field "${key}"`);
@@ -125,11 +131,14 @@ export function checkDocument(path, text) {
   if (dated && fields.date && !name.startsWith(fields.date)) {
     errors.push(`"date" (${fields.date}) must match the date in the filename`);
   }
-  if (kind === "plan" && fields.spec && fields.spec !== "none" && !fields.spec.startsWith("docs/specs/")) {
-    errors.push('"spec" must be "none" or a path under docs/specs/');
+  if (kind === "plan" && fields.spec && fields.spec !== "none") {
+    if (!/^docs\/specs\/[^/]+\.md$/.test(fields.spec)) {
+      errors.push('"spec" must be "none" or a path under docs/specs/');
+    } else if (!exists(fields.spec.slice("docs/".length))) {
+      errors.push(`"spec" names a file that does not exist: ${fields.spec}`);
+    }
   }
-  // ADR titles hold a colon, so they are usually quoted in the front matter.
-  if (adrNumber && fields.title && !unquote(fields.title).startsWith(`ADR-${adrNumber}:`)) {
+  if (adrNumber && fields.title && !fields.title.startsWith(`ADR-${adrNumber}:`)) {
     errors.push(`title must start with "ADR-${adrNumber}:" to match the filename`);
   }
   return errors;
@@ -162,7 +171,7 @@ function main(docsDir) {
   let failures = 0;
   for (const file of files.sort()) {
     const path = relative(docsDir, file).split(sep).join("/");
-    for (const message of checkDocument(path, readFileSync(file, "utf8"))) {
+    for (const message of checkDocument(path, readFileSync(file, "utf8"), (other) => existsSync(join(docsDir, other)))) {
       console.error(`${file}: ${message}`);
       failures += 1;
     }

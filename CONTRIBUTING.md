@@ -143,7 +143,8 @@ A link to a file in another folder starts at the repository root
 (`/docs/adr/README.md`), not with `../`, so the reader sees where the file
 lives. A link to a file in the same folder uses the bare file name.
 
-Every document under `docs/` starts with front matter; the front-matter
+Every document under `docs/` starts with front matter, except a
+`README.md` and the research under `docs/adr/research/`; the front-matter
 check lists the fields each kind requires. A change to the architecture
 needs a decision record (ADR) before it merges. The
 [index](/docs/adr/README.md) lists every ADR, and

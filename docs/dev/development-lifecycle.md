@@ -65,7 +65,8 @@ work in the table says so in the issue and asks. It does not pick.
 | Statuses | proposed, accepted, superseded, withdrawn | draft, approved, implemented, superseded | draft, approved, done, abandoned |
 | After approval | Never edited except status and `superseded-by` | Never edited except status | Progress boxes are ticked; steps are not rewritten |
 
-All three are point-in-time records. Every ADR, written or still to be
+All three are point-in-time records, and each file sits directly in its
+folder. A plan's `spec` field names its spec, or `none`. Every ADR, written or still to be
 written, has a row in the [index](/docs/adr/README.md). ADR numbers are
 never reused: an ADR dropped before acceptance becomes `withdrawn` and
 keeps its number and its row. Research that supports an ADR lives in
@@ -111,6 +112,11 @@ a real violation.
 | Markdown style | [Checks](/CONTRIBUTING.md#checks) | `markdownlint` check |
 | Mermaid diagrams render | [Checks](/CONTRIBUTING.md#checks) | `mermaid` check (not required to merge) |
 | Script behaviour is tested | [Checks](/CONTRIBUTING.md#checks) | `script tests` check (not required to merge); that a new script has tests is judgement |
+| A plan names a spec that exists | [The three documents](#the-three-documents) | `front matter` check |
+| Work is on a branch named `<type>/<short-topic>` | [Before starting work](/AGENTS.md#before-starting-work) | judgement |
+| The checks are run before pushing | [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement; the same checks run on the pull request |
+| `Closes` is used only when the pull request finishes the issue | [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
+| A merged deliverable is ticked in its tracking issue | [After a merge](/AGENTS.md#after-a-merge) | judgement |
 | Conventional Commits title | [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
 | The issue and the pull request are on the board | [Before starting work](/AGENTS.md#before-starting-work) and [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
 | An agent does not merge | [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
