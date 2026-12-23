@@ -1,6 +1,6 @@
 ---
 title: Development lifecycle, templates and decision record index
-status: draft
+status: approved
 date: 2026-12-22
 authors: [wrightm]
 supersedes: none

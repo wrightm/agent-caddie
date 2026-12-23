@@ -1,6 +1,6 @@
 ---
 title: Development lifecycle, templates and decision record index
-status: draft
+status: approved
 date: 2026-12-22
 authors: [wrightm]
 issue: "#5, #6"
@@ -110,7 +110,7 @@ Decisions:
 - Update the header comment: remove the sentence that says `docs/adr/` is
   skipped, and list the five kinds.
 
-- [ ] **Step 1: Write the failing tests.** Add `ADR` and `PLAN` fixtures
+- [x] **Step 1: Write the failing tests.** Add `ADR` and `PLAN` fixtures
   beside `LIVING` and `SPEC`:
 
   ```js
@@ -162,15 +162,15 @@ Decisions:
   `adr/research/0001-notes.md` with no front matter. The count stays at
   `5 file(s)` plus one for the research file: expect `6 file(s)`.
 
-- [ ] **Step 2: Run the tests and see them fail.**
+- [x] **Step 2: Run the tests and see them fail.**
   Run: `node --test scripts/check-front-matter.test.mjs`
   Expected: the new tests fail; for example the plan tests fail with
   `missing or empty field "last-verified"`, which shows plans are still
   treated as living documents.
 
-- [ ] **Step 3: Implement the kinds in `checkDocument`.**
+- [x] **Step 3: Implement the kinds in `checkDocument`.**
 
-- [ ] **Step 4: Run the tests and the check.**
+- [x] **Step 4: Run the tests and the check.**
   Run: `node --test scripts/check-front-matter.test.mjs`
   Expected: every test passes, 0 failures.
   Run: `node scripts/check-front-matter.mjs`
@@ -178,7 +178,7 @@ Decisions:
   every Markdown file under `docs/`, exempt ones included, so it equals
   `find docs -name "*.md" | wc -l`.
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
   `feat(scripts): check the front matter of ADRs, plans and templates`
 
 ### Task 2: Templates
@@ -214,13 +214,13 @@ Decisions:
 - Copy the status blockquote from an existing spec into `spec.md`, and the
   matching line for plans and ADRs, with the statuses from spec 6.3.
 
-- [ ] **Step 1: Write the three files.**
-- [ ] **Step 2: Check them.**
+- [x] **Step 1: Write the three files.**
+- [x] **Step 2: Check them.**
   Run: `node scripts/check-front-matter.mjs`
   Expected: `all valid`, with three more files than task 1.
   Run: `npx markdownlint-cli2 "docs/templates/*.md"`
   Expected: `Summary: 0 issues`.
-- [ ] **Step 3: Commit.** `docs(templates): add spec, plan and ADR templates`
+- [x] **Step 3: Commit.** `docs(templates): add spec, plan and ADR templates`
 
 ### Task 3: The lifecycle page and the docs map
 
@@ -274,8 +274,8 @@ folder: `adr/` (point-in-time; index planned, linked as
 exist are named in a sentence below the table, without links. It links to
 the lifecycle page.
 
-- [ ] **Step 1: Write both files.**
-- [ ] **Step 2: Check them.**
+- [x] **Step 1: Write both files.**
+- [x] **Step 2: Check them.**
   Run: `wc -l docs/dev/development-lifecycle.md`
   Expected: fewer than 200.
   Run: `node scripts/check-front-matter.mjs && npx markdownlint-cli2 "docs/**/*.md"`
@@ -283,7 +283,7 @@ the lifecycle page.
   Run: `lychee --offline --include-fragments --root-dir "$PWD" "docs/**/*.md"`
   Expected: `0 Errors`. The link to `/docs/adr/README.md` is ignored by
   `.lycheeignore` until pull request 2.
-- [ ] **Step 3: Commit.**
+- [x] **Step 3: Commit.**
   `docs(dev): add the development lifecycle page and the docs map`
 
 ### Task 4: CONTRIBUTING.md and AGENTS.md
@@ -310,15 +310,15 @@ Decisions:
   `/docs/dev/development-lifecycle.md#which-document-is-needed`. The link
   starts at the repository root because the file is in another folder.
 
-- [ ] **Step 1: Make the edits.**
-- [ ] **Step 2: Check them.**
+- [x] **Step 1: Make the edits.**
+- [x] **Step 2: Check them.**
   Run: `npx markdownlint-cli2 "**/*.md"`
   Expected: `Summary: 0 issues`.
   Run: `lychee --offline --include-fragments --root-dir "$PWD" "**/*.md"`
   Expected: `0 Errors`. This proves the heading anchors exist.
   Run: `grep -c "being set up" CONTRIBUTING.md`
   Expected: `0`.
-- [ ] **Step 3: Commit.**
+- [x] **Step 3: Commit.**
   `docs: link CONTRIBUTING and AGENTS to the development lifecycle`
 
 ### Task 5: Open pull request 1
