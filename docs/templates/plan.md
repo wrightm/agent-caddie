@@ -12,8 +12,8 @@ spec: docs/specs/YYYY-MM-DD-topic-design.md
 > Point-in-time record. After approval, progress boxes are ticked and steps
 > are not rewritten. Status lifecycle: draft → approved → done, or abandoned.
 
-<!-- Work that fits one pull request needs no plan: stop here and open the
-pull request. Otherwise copy this file to docs/plans/YYYY-MM-DD-topic.md.
+<!-- Work that fits one pull request and one session needs no plan: stop
+here and open the pull request. Otherwise copy this file to docs/plans/YYYY-MM-DD-topic.md.
 The date in the name matches the date above. Set spec to none when the work
 has no spec. Delete these comments as you fill each section. -->
 

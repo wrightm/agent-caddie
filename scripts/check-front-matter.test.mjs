@@ -172,6 +172,18 @@ describe("checkDocument", () => {
     }
   });
 
+  test("reports a plan with a spec status", () => {
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { status: "implemented" })), [
+      'status "implemented" must be one of: draft, approved, done, abandoned',
+    ]);
+  });
+
+  test("treats a folder named like a built-in property as living documents", () => {
+    for (const folder of ["constructor", "toString", "__proto__"]) {
+      assert.deepEqual(checkDocument(`${folder}/guide.md`, doc(LIVING)), [], folder);
+    }
+  });
+
   test("accepts a plan whose spec is none", () => {
     assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { spec: "none" })), []);
   });

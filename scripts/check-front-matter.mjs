@@ -95,7 +95,7 @@ export function checkDocument(path, text) {
   const name = parts[parts.length - 1];
   if (name === "README.md" || path.startsWith("adr/research/")) return [];
 
-  const kind = KIND_BY_FOLDER[parts[0]] ?? "living";
+  const kind = Object.hasOwn(KIND_BY_FOLDER, parts[0]) ? KIND_BY_FOLDER[parts[0]] : "living";
   if (kind === "template") return checkTemplate(name, text);
 
   const schema = SCHEMAS[kind];

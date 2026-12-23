@@ -12,7 +12,7 @@ moves through them is in the
 | `adr/research/` | Point-in-time | Research that supports an ADR |
 | `architecture/` | Living | How the system is built: start at the [overview](/docs/architecture/overview.md) |
 | `dev/` | Living | How the project is worked on: the [development lifecycle](/docs/dev/development-lifecycle.md) |
-| `plans/` | Point-in-time | Step-by-step plans for work that takes more than one pull request |
+| `plans/` | Point-in-time | Step-by-step plans for work that takes more than one pull request or session |
 | `specs/` | Point-in-time | Design specs: what a piece of work must do, and why |
 | `templates/` | Templates | Starting points for an [ADR](/docs/templates/adr.md), a [spec](/docs/templates/spec.md) and a [plan](/docs/templates/plan.md) |
 

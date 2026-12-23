@@ -14,7 +14,6 @@ tidy up afterwards.
    that belongs to no issue.
 3. Find out which documents the work needs from the table in
    [Which document is needed](/docs/dev/development-lifecycle.md#which-document-is-needed).
-   If the work fits no row, say so in the issue and ask.
 4. Branch from an up-to-date `main`, named `<type>/<short-topic>`. Never
    commit to `main`; direct pushes are blocked.
 5. Mark the issue as started: `scripts/board.sh <issue-number> "In Progress"`.

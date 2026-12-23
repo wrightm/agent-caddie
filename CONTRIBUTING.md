@@ -39,9 +39,8 @@ maintainer's. Direct pushes are blocked.
 
 ## How work flows
 
-Work starts as an issue. Larger work then passes through a decision record,
-a spec and a plan before it is built, and each of those is approved by the
-maintainer merging it. The stages and who approves each are in
+Work starts as an issue. Larger work may need a decision record, a spec or
+a plan before it is built. The stages and who approves each are in
 [The stages](/docs/dev/development-lifecycle.md#the-stages).
 
 ## Which document is needed
@@ -130,9 +129,9 @@ Two kinds of document live under `docs/` and are treated differently:
 - **Point-in-time records** are the history and the "why". Design specs live
   in `docs/specs/` and plans in `docs/plans/`, both named
   `YYYY-MM-DD-<topic>.md`. Decision records (ADRs) live in `docs/adr/` and
-  are named `NNNN-<topic>.md`. Once a spec or an ADR is approved, only its
-  status line changes; a later one supersedes it. In an approved plan, only
-  the progress boxes are ticked.
+  are named `NNNN-<topic>.md`. What may still change in each after it is
+  approved is in
+  [The three documents](/docs/dev/development-lifecycle.md#the-three-documents).
 - **Living documents** are the current truth, such as everything in
   `docs/architecture/`. They change in the same pull request as the thing
   they describe, and carry a `last-verified` date in their front matter.

@@ -112,7 +112,7 @@ a real violation.
 | Mermaid diagrams render | [Checks](/CONTRIBUTING.md#checks) | `mermaid` check (not required to merge) |
 | Script behaviour is tested | [Checks](/CONTRIBUTING.md#checks) | `script tests` check (not required to merge); that a new script has tests is judgement |
 | Conventional Commits title | [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
-| The issue and the pull request are on the board | [Before starting work](/AGENTS.md#before-starting-work) | judgement |
+| The issue and the pull request are on the board | [Before starting work](/AGENTS.md#before-starting-work) and [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
 | An agent does not merge | [Opening a pull request](/AGENTS.md#opening-a-pull-request) | judgement |
 | Which document the work needs | [Which document is needed](#which-document-is-needed) | judgement |
 | The six rules for agents | [Rules for agents](#rules-for-agents) | judgement |
