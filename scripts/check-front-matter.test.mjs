@@ -28,6 +28,22 @@ const SPEC = {
   "superseded-by": "none",
   "living-docs": "[docs/architecture/overview.md]",
 };
+const ADR = {
+  title: '"ADR-0018: LLM coaching"',
+  status: "accepted",
+  date: "2026-11-21",
+  deciders: "maintainers",
+  supersedes: "none",
+  "superseded-by": "none",
+};
+const PLAN = {
+  title: "Lifecycle",
+  status: "draft",
+  date: "2026-12-22",
+  authors: "[someone]",
+  issue: '"#5, #6"',
+  spec: "docs/specs/2026-12-22-x-design.md",
+};
 
 /** Builds a document from front-matter fields; a null value drops the field. */
 function doc(base, changes = {}) {
@@ -98,10 +114,110 @@ describe("checkDocument", () => {
     }
   });
 
-  test("exempts README files and skips docs/adr/", () => {
-    assert.deepEqual(checkDocument("README.md", "# Map\n"), []);
-    assert.deepEqual(checkDocument("specs/README.md", "# Map\n"), []);
-    assert.deepEqual(checkDocument("adr/0001-example.md", "# No front matter\n"), []);
+  test("exempts README files and ADR research", () => {
+    for (const path of [
+      "README.md",
+      "specs/README.md",
+      "adr/README.md",
+      "templates/README.md",
+      "adr/research/0018-notes.md",
+    ]) {
+      assert.deepEqual(checkDocument(path, "# No front matter\n"), [], path);
+    }
+  });
+
+  test("accepts a valid ADR, in every allowed status", () => {
+    for (const status of ["proposed", "accepted", "superseded", "withdrawn"]) {
+      assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", doc(ADR, { status })), []);
+    }
+  });
+
+  test("accepts an ADR title with or without quotes", () => {
+    const unquoted = doc(ADR, { title: "ADR-0018: LLM coaching" });
+    assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", unquoted), []);
+  });
+
+  test("reports an ADR whose filename has no number", () => {
+    assert.deepEqual(checkDocument("adr/llm-coaching.md", doc(ADR)), ["ADR filename must be NNNN-<topic>.md"]);
+  });
+
+  test("reports an ADR whose title number differs from its filename", () => {
+    assert.deepEqual(checkDocument("adr/0019-x.md", doc(ADR)), [
+      'title must start with "ADR-0019:" to match the filename',
+    ]);
+  });
+
+  test("reports an ADR with a spec status", () => {
+    assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", doc(ADR, { status: "approved" })), [
+      'status "approved" must be one of: proposed, accepted, superseded, withdrawn',
+    ]);
+  });
+
+  test("reports an ADR with a bad date or a missing field", () => {
+    assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", doc(ADR, { date: "2026-13-01" })), [
+      '"date" must be an ISO date (YYYY-MM-DD), got "2026-13-01"',
+    ]);
+    assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", doc(ADR, { deciders: null })), [
+      'missing or empty field "deciders"',
+    ]);
+    // A missing title is one mistake and gives one message.
+    assert.deepEqual(checkDocument("adr/0018-llm-coaching.md", doc(ADR, { title: null })), [
+      'missing or empty field "title"',
+    ]);
+  });
+
+  test("accepts a valid plan, in every allowed status", () => {
+    for (const status of ["draft", "approved", "done", "abandoned"]) {
+      assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { status })), []);
+    }
+  });
+
+  test("accepts a plan whose spec is none", () => {
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { spec: "none" })), []);
+  });
+
+  test("reports a plan whose spec is not under docs/specs/", () => {
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { spec: "notes.md" })), [
+      '"spec" must be "none" or a path under docs/specs/',
+    ]);
+  });
+
+  test("reports a plan whose filename is not dated, or whose date differs", () => {
+    assert.deepEqual(checkDocument("plans/x.md", doc(PLAN)), [
+      "plan filename must be YYYY-MM-DD-<topic>.md",
+      '"date" (2026-12-22) must match the date in the filename',
+    ]);
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { date: "2026-12-23" })), [
+      '"date" (2026-12-23) must match the date in the filename',
+    ]);
+  });
+
+  test("reports a plan with a missing field", () => {
+    assert.deepEqual(checkDocument("plans/2026-12-22-x.md", doc(PLAN, { issue: null })), [
+      'missing or empty field "issue"',
+    ]);
+  });
+
+  test("accepts a template with placeholder values", () => {
+    const placeholders = { title: '"ADR-NNNN: <decision>"', status: "<status>", date: "YYYY-MM-DD", supersedes: "" };
+    assert.deepEqual(checkDocument("templates/adr.md", doc(ADR, placeholders)), []);
+    assert.deepEqual(checkDocument("templates/spec.md", doc(SPEC, { status: "<status>" })), []);
+    assert.deepEqual(checkDocument("templates/plan.md", doc(PLAN, { date: "YYYY-MM-DD" })), []);
+  });
+
+  test("reports a template with a missing field", () => {
+    assert.deepEqual(checkDocument("templates/plan.md", doc(PLAN, { issue: null })), [
+      'template is missing field "issue"',
+    ]);
+    assert.deepEqual(checkDocument("templates/adr.md", "# No front matter\n"), [
+      "missing front matter (file must start with a --- block)",
+    ]);
+  });
+
+  test("reports a template with an unknown name", () => {
+    assert.deepEqual(checkDocument("templates/notes.md", doc(SPEC)), [
+      "template must be named spec.md, plan.md or adr.md",
+    ]);
   });
 
   test("reports a document with no front matter", () => {
@@ -187,12 +303,13 @@ describe("the script", () => {
       "architecture/flows.md": doc(LIVING),
       "architecture/deep/er.md": doc(LIVING),
       "specs/2026-11-11-design.md": doc(SPEC),
-      "adr/0001-x.md": "# Skipped\n",
+      "adr/0001-x.md": doc(ADR, { title: "ADR-0001: X" }),
+      "adr/research/0001-notes.md": "# Exempt\n",
       "notes.txt": "not markdown",
     });
     const result = run(dir);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /front matter: 5 file\(s\) checked, all valid/);
+    assert.match(result.stdout, /front matter: 6 file\(s\) checked, all valid/);
   });
 
   test("exits 1 and names each file and problem", () => {

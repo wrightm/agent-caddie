@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Validates the YAML front matter of every Markdown file under docs/.
 //
-// Two kinds of document exist and must not be confused:
-//   - point-in-time records: docs/specs/YYYY-MM-DD-<topic>.md
-//   - living documents: everything else under docs/
-// README.md files are maps and are exempt. docs/adr/ is skipped until the
-// ADR template lands (Phase 3), when its schema is added here.
+// The folder decides the kind of document, and each kind has its own fields:
+//   - spec:     docs/specs/YYYY-MM-DD-<topic>.md   (point-in-time record)
+//   - plan:     docs/plans/YYYY-MM-DD-<topic>.md   (point-in-time record)
+//   - adr:      docs/adr/NNNN-<topic>.md           (point-in-time record)
+//   - template: docs/templates/{spec,plan,adr}.md  (fields present, values
+//               are placeholders and are not validated)
+//   - living:   everything else under docs/
+// README.md files are maps and are exempt, and so is the supporting research
+// under docs/adr/research/.
 //
 // Zero dependencies on purpose: front matter in this repo is flat
 // `key: value` lines, so no YAML parser is needed.
@@ -24,13 +28,25 @@ export function isIsoDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-const SPEC_FILENAME = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/;
+const DATED_FILENAME = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$/;
+const ADR_FILENAME = /^(\d{4})-[a-z0-9-]+\.md$/;
 const SPEC_STATUSES = ["draft", "approved", "implemented", "superseded"];
+const TEMPLATE_KINDS = { "spec.md": "spec", "plan.md": "plan", "adr.md": "adr" };
 
 const SCHEMAS = {
   spec: {
     required: ["title", "status", "date", "authors", "supersedes", "superseded-by", "living-docs"],
     statuses: SPEC_STATUSES,
+    dates: ["date"],
+  },
+  plan: {
+    required: ["title", "status", "date", "authors", "issue", "spec"],
+    statuses: ["draft", "approved", "done", "abandoned"],
+    dates: ["date"],
+  },
+  adr: {
+    required: ["title", "status", "date", "deciders", "supersedes", "superseded-by"],
+    statuses: ["proposed", "accepted", "superseded", "withdrawn"],
     dates: ["date"],
   },
   living: {
@@ -39,6 +55,14 @@ const SCHEMAS = {
     dates: ["last-verified"],
   },
 };
+
+const KIND_BY_FOLDER = { specs: "spec", plans: "plan", adr: "adr", templates: "template" };
+const NO_FRONT_MATTER = "missing front matter (file must start with a --- block)";
+
+/** Removes one pair of surrounding double quotes, if there is one. */
+function unquote(value) {
+  return value.length >= 2 && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
+}
 
 function markdownFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -69,18 +93,23 @@ export function parseFrontMatter(text) {
 export function checkDocument(path, text) {
   const parts = path.split("/");
   const name = parts[parts.length - 1];
-  if (name === "README.md" || parts[0] === "adr") return [];
+  if (name === "README.md" || path.startsWith("adr/research/")) return [];
 
-  const kind = parts[0] === "specs" ? "spec" : "living";
+  const kind = KIND_BY_FOLDER[parts[0]] ?? "living";
+  if (kind === "template") return checkTemplate(name, text);
+
   const schema = SCHEMAS[kind];
+  const dated = kind === "spec" || kind === "plan";
+  const adrNumber = kind === "adr" ? ADR_FILENAME.exec(name)?.[1] : undefined;
   const errors = [];
 
-  if (kind === "spec" && !SPEC_FILENAME.test(name)) {
-    errors.push("spec filename must be YYYY-MM-DD-<topic>.md");
+  if (dated && !DATED_FILENAME.test(name)) {
+    errors.push(`${kind} filename must be YYYY-MM-DD-<topic>.md`);
   }
+  if (kind === "adr" && !adrNumber) errors.push("ADR filename must be NNNN-<topic>.md");
 
   const fields = parseFrontMatter(text);
-  if (fields === null) return [...errors, "missing front matter (file must start with a --- block)"];
+  if (fields === null) return [...errors, NO_FRONT_MATTER];
 
   for (const key of schema.required) {
     if (!fields[key]) errors.push(`missing or empty field "${key}"`);
@@ -93,10 +122,31 @@ export function checkDocument(path, text) {
       errors.push(`"${key}" must be an ISO date (YYYY-MM-DD), got "${fields[key]}"`);
     }
   }
-  if (kind === "spec" && fields.date && !name.startsWith(fields.date)) {
+  if (dated && fields.date && !name.startsWith(fields.date)) {
     errors.push(`"date" (${fields.date}) must match the date in the filename`);
   }
+  if (kind === "plan" && fields.spec && fields.spec !== "none" && !fields.spec.startsWith("docs/specs/")) {
+    errors.push('"spec" must be "none" or a path under docs/specs/');
+  }
+  // ADR titles hold a colon, so they are usually quoted in the front matter.
+  if (adrNumber && fields.title && !unquote(fields.title).startsWith(`ADR-${adrNumber}:`)) {
+    errors.push(`title must start with "ADR-${adrNumber}:" to match the filename`);
+  }
   return errors;
+}
+
+/**
+ * A template carries the fields of the kind its filename names. The values
+ * are placeholders, so only the presence of each field is checked.
+ */
+function checkTemplate(name, text) {
+  const kind = TEMPLATE_KINDS[name];
+  if (!kind) return ["template must be named spec.md, plan.md or adr.md"];
+  const fields = parseFrontMatter(text);
+  if (fields === null) return [NO_FRONT_MATTER];
+  return SCHEMAS[kind].required
+    .filter((key) => !(key in fields))
+    .map((key) => `template is missing field "${key}"`);
 }
 
 function main(docsDir) {
