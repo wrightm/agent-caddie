@@ -37,6 +37,27 @@ maintainer's. Direct pushes are blocked.
    name the issue it belongs to (see [Linking work](#linking-work)).
 5. Make sure the checks pass and every review conversation is resolved.
 
+## How work flows
+
+Work starts as an issue. Larger work may need a decision record, a spec or
+a plan before it is built. The stages and who approves each are in
+[The stages](/docs/dev/development-lifecycle.md#the-stages).
+
+## Which document is needed
+
+Most changes need only an issue and a pull request. A table says when a
+change also needs a decision record (ADR), a spec or a plan:
+[Which document is needed](/docs/dev/development-lifecycle.md#which-document-is-needed).
+
+## Working with agents
+
+Most of this project is built by coding agents and reviewed by the
+maintainer. Agents do everything under [Linking work](#linking-work)
+themselves, including moving items on the board with `scripts/board.sh`.
+Their instructions are in [AGENTS.md](AGENTS.md), and the rules that exist
+because of how agents work are in
+[Rules for agents](/docs/dev/development-lifecycle.md#rules-for-agents).
+
 ## Linking work
 
 Every pull request belongs to an issue, and says so in its description:
@@ -53,10 +74,6 @@ If nothing fits, open an issue first.
 
 A large piece of work has a tracking issue with a task list. When a pull
 request completes one of its deliverables, tick the box once it has merged.
-
-Coding agents do all of this themselves, including moving items on the
-board with `scripts/board.sh`. Their instructions are in
-[AGENTS.md](AGENTS.md).
 
 ## Review
 
@@ -110,8 +127,11 @@ A link to a document that is planned but not yet written is listed in
 Two kinds of document live under `docs/` and are treated differently:
 
 - **Point-in-time records** are the history and the "why". Design specs live
-  in `docs/specs/` and are named `YYYY-MM-DD-<topic>.md`. Once a spec is
-  approved, only its status line changes; a later spec supersedes it.
+  in `docs/specs/` and plans in `docs/plans/`, both named
+  `YYYY-MM-DD-<topic>.md`. Decision records (ADRs) live in `docs/adr/` and
+  are named `NNNN-<topic>.md`. What may still change in each after it is
+  approved is in
+  [The three documents](/docs/dev/development-lifecycle.md#the-three-documents).
 - **Living documents** are the current truth, such as everything in
   `docs/architecture/`. They change in the same pull request as the thing
   they describe, and carry a `last-verified` date in their front matter.
@@ -123,10 +143,13 @@ A link to a file in another folder starts at the repository root
 (`/docs/adr/README.md`), not with `../`, so the reader sees where the file
 lives. A link to a file in the same folder uses the bare file name.
 
-Every document under `docs/` starts with front matter; the front-matter
+Every document under `docs/` starts with front matter, except a
+`README.md` and the research under `docs/adr/research/`; the front-matter
 check lists the fields each kind requires. A change to the architecture
-needs a decision record (ADR) before it merges; the ADR process is being set
-up and will be documented here.
+needs a decision record (ADR) before it merges. The
+[index](/docs/adr/README.md) lists every ADR, and
+[Which document is needed](/docs/dev/development-lifecycle.md#which-document-is-needed)
+says what counts as such a change.
 
 ## Licence
 

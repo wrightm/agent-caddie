@@ -12,9 +12,11 @@ tidy up afterwards.
    have a tracking issue with a task list.
 2. If no issue fits, say so and propose one. Do not open a pull request
    that belongs to no issue.
-3. Branch from an up-to-date `main`, named `<type>/<short-topic>`. Never
+3. Find out which documents the work needs from the table in
+   [Which document is needed](/docs/dev/development-lifecycle.md#which-document-is-needed).
+4. Branch from an up-to-date `main`, named `<type>/<short-topic>`. Never
    commit to `main`; direct pushes are blocked.
-4. Mark the issue as started: `scripts/board.sh <issue-number> "In Progress"`.
+5. Mark the issue as started: `scripts/board.sh <issue-number> "In Progress"`.
 
 ## Opening a pull request
 
